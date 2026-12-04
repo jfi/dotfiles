@@ -63,6 +63,10 @@ file, so this list is the fallback there.
 - Whenever we see "Ferrum::ProcessTimeoutError: Browser did not produce websocket
   url within 10 seconds" these are normally JavaScript failures or asset issues
   in GitHub CI.
+- For task or task-board lookups ("find a task", "what's on my list", "the
+  Portal board", etc.) use the `alder` MCP server (Sew Positive CRM), not
+  Trello. Resolve the board by name with `list_task_boards`, then read its
+  columns with `list_tasks` and `get_task`.
 
 ## Git and Pull Requests
 
