@@ -208,7 +208,7 @@ EOF
 green "Configuring ~/.gitconfig includes..."
 # Git expands the tilde itself. Shared defaults precede personal overrides.
 # shellcheck disable=SC2088
-if ! git config --global --get-all include.path | grep -qxF '~/.dotfiles/git/gitconfig'; then
+if ! grep -qxF '~/.dotfiles/git/gitconfig' <<<"$(git config --global --get-all include.path)"; then
   existing_gitconfig=""
   if [ -f "${HOME}/.gitconfig" ]; then
     existing_gitconfig="$(cat "${HOME}/.gitconfig")"
@@ -221,7 +221,7 @@ ${existing_gitconfig}
 EOF
 fi
 # shellcheck disable=SC2088
-if ! git config --global --get-all include.path | grep -qxF '~/.gitconfig.local'; then
+if ! grep -qxF '~/.gitconfig.local' <<<"$(git config --global --get-all include.path)"; then
   # shellcheck disable=SC2088
   git config --global --add include.path '~/.gitconfig.local'
 fi
@@ -289,7 +289,7 @@ for f in item.get("fields", []):
 ' <<<"${ITEM_JSON}"
     )
 
-    if printf '%s\n' "${FIELD_ID_MENU[@]}" | grep -q '^public_key '; then
+    if grep -q '^public_key ' <<<"$(printf '%s\n' "${FIELD_ID_MENU[@]}")"; then
       OP_FIELD_ID="public_key"
     else
       FIELD_PICK="$(pick_fuzzy_or_numbered "Field>" "${FIELD_ID_MENU[@]}")"
@@ -415,6 +415,11 @@ link_config "${DOTFILES_DIR}/ghostty/config" "${HOME}/.config/ghostty/config"
 backup_file "${HOME}/.config/ghostty/config.ghostty"
 backup_file "${HOME}/Library/Application Support/com.mitchellh.ghostty/config.ghostty"
 backup_file "${HOME}/Library/Application Support/com.mitchellh.ghostty/config"
+
+# Symlink Rex config
+green "Linking ~/.config/rex/init.lua..."
+mkdir -p "${HOME}/.config/rex"
+link_config "${DOTFILES_DIR}/rex/init.lua" "${HOME}/.config/rex/init.lua"
 
 # Symlink the Tinycast settings file (Tinycast writes through the link). It
 # only names the snippets and notes folders; their content lives in iCloud
