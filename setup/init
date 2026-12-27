@@ -390,11 +390,22 @@ if ! cmp -s "${DOTFILES_DIR}/claude/AGENTS.md" "${HOME}/.claude/CLAUDE.md"; then
 fi
 "${DOTFILES_DIR}/bin/agents-sync"
 
-# Codex reads its global instructions from ~/.codex/AGENTS.md; Cursor has no
-# global file (paste claude/AGENTS.md into Cursor Settings > Rules > User Rules).
+# Codex reads its global instructions from ~/.codex/AGENTS.md.
 green "Linking ~/.codex/AGENTS.md..."
 mkdir -p "${HOME}/.codex"
 link_config "${DOTFILES_DIR}/claude/AGENTS.md" "${HOME}/.codex/AGENTS.md"
+
+# OpenCode reads ~/.config/opencode/AGENTS.md. Its config is only seeded, since
+# it holds provider and model choices; check-baseline warns if an existing one
+# lacks the permission rules.
+green "Linking ~/.config/opencode/AGENTS.md..."
+mkdir -p "${HOME}/.config/opencode"
+link_config "${DOTFILES_DIR}/claude/AGENTS.md" "${HOME}/.config/opencode/AGENTS.md"
+if [ -e "${HOME}/.config/opencode/opencode.jsonc" ]; then
+  echo "Preserving existing ${HOME}/.config/opencode/opencode.jsonc"
+else
+  seed_config "${DOTFILES_DIR}/opencode/opencode.json" "${HOME}/.config/opencode/opencode.json"
+fi
 
 # Symlink the global dotagents config; setup/bootstrap installs what it lists.
 green "Linking ~/.agents/agents.toml..."

@@ -17,7 +17,7 @@ local linters = new Mapping<String, Step> {
     ["agents-sync"] {
         glob = List("claude/AGENTS.md")
         check = "bin/agents-sync --check"
-        fix = "bin/agents-sync && git add cursor/user-rules.md"
+        fix = "bin/agents-sync"
     }
     ["conflict-markers"] {
         glob = List("*")

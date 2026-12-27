@@ -13,8 +13,9 @@ permission prompts are switched off:
 - Any command with `--force` or `-f` that could lose data
 
 Claude Code also enforces these as `permissions.ask` rules in
-`~/.dotfiles/claude/settings.json`. Cowork, Codex and Cursor do not read that
-file, so this list is the fallback there.
+`~/.dotfiles/claude/settings.json`, and OpenCode as `permission` rules in
+`~/.dotfiles/opencode/opencode.json`; change both together. Cowork and Codex
+read neither file, so this list is the fallback there.
 
 ## Writing
 
@@ -46,8 +47,8 @@ file, so this list is the fallback there.
 - Global agent config lives in `~/.dotfiles/claude/` (this file, Claude Code
   `settings.json`, `keybindings.json`), not in `~/.claude`. Put any new global
   command, agent or setting there and commit it in `~/.dotfiles` on a branch
-  with a PR. `~/.claude/CLAUDE.md` and `cursor/user-rules.md` are copies that
-  `agents-sync` refreshes on commit; never edit a copy. Skills are installed by
+  with a PR. `~/.claude/CLAUDE.md` is a copy that `agents-sync` refreshes on
+  commit; never edit it. Skills are installed by
   dotagents into `~/.agents/skills`.
 - When we update `version.rb` in any project, we need to also run a `bundle update --all`.
 - Remove `spring` from all Gemfiles of Rails 7+ projects I work on
@@ -92,14 +93,14 @@ Adapted from Boris Cherny's December 2026 posts on how he uses Claude Code.
   branch and do all the work there: in Claude Code use `EnterWorktree`,
   otherwise `git worktree add <path> -b <branch>`, following the repo's own
   convention for where worktrees live if it has one. If the session already
-  started inside a worktree or an isolated VM (Conductor, Cursor Cloud), stay
+  started inside a worktree or an isolated VM (Conductor, a cloud session), stay
   there.
 - Before the first edit, check what is already in flight with
   `gh pr list --search "<area>"` and `git branch -r`. I often open a PR and then
   ask about the same problem later; add to the existing branch rather than
   opening a duplicate.
 - Before committing to an existing branch, run `git fetch origin <branch>` and
-  `git status -sb`. Cursor Cloud agents on the same branch rebase and
+  `git status -sb`. Other agents on the same branch may rebase and
   force-push, so a local checkout can silently diverge.
 - Local commits are fine without asking. If the branch already has an open,
   unmerged PR, push the commits after checking the PR's status. Otherwise ask
@@ -109,7 +110,7 @@ Adapted from Boris Cherny's December 2026 posts on how he uses Claude Code.
 - Keep PR bodies to one or two short lines: what changed and why. Skip
   multi-section templates and test-plan sections on routine PRs.
 - Never add a "Generated with Claude Code" footer (with or without the robot
-  emoji), or any other agent or Cursor attribution, to commit messages or PR
+  emoji), or any other agent attribution, to commit messages or PR
   bodies.
 - Monitor PRs once you've pushed them for failures.
 - If SSH refuses a push ("communication with agent failed", or

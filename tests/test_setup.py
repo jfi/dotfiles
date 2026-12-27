@@ -1,5 +1,6 @@
 """Setup regression tests with a disposable HOME and no network or sudo."""
 
+import json
 import os
 from pathlib import Path
 import shutil
@@ -20,7 +21,7 @@ class SetupTests(unittest.TestCase):
         self.home.mkdir()
         self.repo = self.home / ".dotfiles"
         self.repo.mkdir()
-        for name in ("setup", "bin", "zsh", "git", "claude", "cursor", "zed", "ghostty", "k9s",
+        for name in ("setup", "bin", "zsh", "git", "claude", "opencode", "zed", "ghostty", "k9s",
                      "tinycast", "agents"):
             shutil.copytree(ROOT / name, self.repo / name)
         for name in ("mise", "atuin", "gh", "granted"):
@@ -96,6 +97,10 @@ esac
                          str(self.repo / "tinycast/settings.json"))
         self.assertEqual(os.readlink(self.home / ".agents/agents.toml"),
                          str(self.repo / "agents/agents.toml"))
+        self.assertEqual(os.readlink(self.home / ".config/opencode/AGENTS.md"),
+                         str(self.repo / "claude/AGENTS.md"))
+        self.assertEqual((self.home / ".config/opencode/opencode.json").read_text(),
+                         (ROOT / "opencode/opencode.json").read_text())
         self.assertFalse((self.home / ".ssh/config").exists())
         self.assertEqual((self.home / ".config/mise/config.toml").read_text(),
                          (ROOT / "mise/global.toml").read_text())
@@ -119,7 +124,10 @@ esac
         backups = list((self.home / ".local/state/dotfiles/backups").rglob("*"))
         (self.home / ".config/mise/config.toml").write_text('# local trust paths\n')
         (self.home / ".claude/settings.json").write_text('{"model":"local-choice"}\n')
+        (self.home / ".config/opencode/opencode.json").write_text('{"model":"local/choice"}\n')
         self.run_init()
+        self.assertEqual((self.home / ".config/opencode/opencode.json").read_text(),
+                         '{"model":"local/choice"}\n')
         self.assertEqual((self.home / ".config/mise/config.toml").read_text(), '# local trust paths\n')
         self.assertEqual((self.home / ".claude/settings.json").read_text(), '{"model":"local-choice"}\n')
         self.assertEqual(backups, list((self.home / ".local/state/dotfiles/backups").rglob("*")))
@@ -128,6 +136,12 @@ esac
             env=self.env, text=True,
         ).splitlines()
         self.assertEqual(values.count("~/.dotfiles/git/gitconfig"), 1)
+
+    def test_opencode_asks_for_the_same_commands_as_claude_code(self):
+        claude = json.loads((ROOT / "claude/settings.json").read_text())["permissions"]["ask"]
+        opencode = json.loads((ROOT / "opencode/opencode.json").read_text())["permission"]["bash"]
+        self.assertEqual({f"Bash({rule})": "ask" for rule in opencode}, dict.fromkeys(claude, "ask"))
+        self.assertEqual(set(opencode.values()), {"ask"})
 
     def test_zsh_uses_home_and_homebrew_prefix_without_clobbering_flags(self):
         prefix = self.home / "intel-brew"

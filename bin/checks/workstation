@@ -33,10 +33,28 @@ check_workstation() {
   fi
 
   if has agents-sync && agents-sync --check 2>/dev/null; then
-    ok "AGENTS.md copies (${HOME}/.claude/CLAUDE.md, cursor/user-rules.md) in sync"
+    ok "AGENTS.md copy (${HOME}/.claude/CLAUDE.md) in sync"
   else
-    warn "AGENTS.md copies out of date or symlinked (run agents-sync)"
+    warn "AGENTS.md copy out of date or symlinked (run agents-sync)"
     fail
+  fi
+
+  # Every rule must be there and set to "ask"; spacing may differ.
+  if ! has opencode; then
+    warn "OpenCode not installed"
+  else
+    local live rule missing=0
+    live="$(cat "${HOME}/.config/opencode/opencode.json" \
+      "${HOME}/.config/opencode/opencode.jsonc" 2>/dev/null | tr -d '[:space:]' || true)"
+    while IFS= read -r rule; do
+      [[ "${live}" == *"${rule}"* ]] || missing=$((missing + 1))
+    done < <(grep '": "ask"' "${HOME}/.dotfiles/opencode/opencode.json" | tr -d ' \t,')
+    if [ "${missing}" -eq 0 ]; then
+      ok "OpenCode permission rules present"
+    else
+      warn "OpenCode config lacks ${missing} permission rules (merge in opencode/opencode.json)"
+      fail
+    fi
   fi
 
   # Git signing config (report only)
