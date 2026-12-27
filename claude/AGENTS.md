@@ -64,6 +64,27 @@ file, so this list is the fallback there.
   url within 10 seconds" these are normally JavaScript failures or asset issues
   in GitHub CI.
 
+## Outcomes and Verification
+
+Adapted from Boris Cherny's December 2026 posts on how he uses Claude Code.
+
+- Treat a request as an outcome, not a list of steps. Before starting, name the
+  runnable check that will prove it is done. If I gave none, pick one and say
+  which.
+- Verify end to end before calling work finished: drive the running app the way
+  a user would, and try the edge cases, not only the specs. Use the repo's
+  `verify` skill if it has one. Say plainly what you did not check.
+- For performance work, agree a number and how it is measured, then report
+  before and after.
+- When fixing a bug, ask what is the cheapest check that would have caught it
+  (type, lint rule, guard script, spec). Add it only if it catches a class of
+  bug, and show it failing on the old code first.
+- When you go wrong for lack of context, tell me what was missing and suggest
+  where it belongs. Add a standing rule only for a mistake that repeats.
+- By default, cloud sessions read neither this file nor its `permissions.ask` rules.
+  Never put production credentials in a cloud environment. An agent's approval
+  never counts as mine.
+
 ## Git and Pull Requests
 
 - Every new agent session works in its own git worktree. Before the first
