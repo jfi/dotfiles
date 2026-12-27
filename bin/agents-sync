@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Sync the derived copies of claude/AGENTS.md:
-#   ~/.claude/CLAUDE.md   - a plain file, because Cowork skips a symlinked one
-#   cursor/user-rules.md  - to paste into Cursor Settings > Rules > User Rules
+# Sync ~/.claude/CLAUDE.md from claude/AGENTS.md. It is a plain file because
+# Cowork skips a symlinked one.
 # Pass --check to report drift without writing.
 set -euo pipefail
 
 DOTFILES_DIR="${HOME}/.dotfiles"
 src="${DOTFILES_DIR}/claude/AGENTS.md"
-targets=("${HOME}/.claude/CLAUDE.md" "${DOTFILES_DIR}/cursor/user-rules.md")
+targets=("${HOME}/.claude/CLAUDE.md")
 
 if [ "${1:-}" = "--check" ]; then
   status=0

@@ -33,9 +33,19 @@ check_workstation() {
   fi
 
   if has agents-sync && agents-sync --check 2>/dev/null; then
-    ok "AGENTS.md copies (${HOME}/.claude/CLAUDE.md, cursor/user-rules.md) in sync"
+    ok "AGENTS.md copy (${HOME}/.claude/CLAUDE.md) in sync"
   else
-    warn "AGENTS.md copies out of date or symlinked (run agents-sync)"
+    warn "AGENTS.md copy out of date or symlinked (run agents-sync)"
+    fail
+  fi
+
+  if ! has opencode; then
+    warn "OpenCode not installed"
+  elif grep -qsF '"git reset --hard*"' "${HOME}/.config/opencode/opencode.json" \
+    "${HOME}/.config/opencode/opencode.jsonc"; then
+    ok "OpenCode permission rules present"
+  else
+    warn "OpenCode config lacks the permission rules (merge in opencode/opencode.json)"
     fail
   fi
 

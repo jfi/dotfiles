@@ -94,23 +94,21 @@ Tests: `python3 -m unittest discover -s tests -p 'test_ssh_keys_sync.py'`.
 ### Agent instructions
 
 `claude/AGENTS.md` is the single global instruction file for coding agents.
-`setup/init` symlinks it to `~/.claude/AGENTS.md` and `~/.codex/AGENTS.md`
-(Codex), and `bin/agents-sync` writes two plain copies of it:
+`setup/init` symlinks it to `~/.claude/AGENTS.md`, `~/.codex/AGENTS.md` (Codex)
+and `~/.config/opencode/AGENTS.md` (OpenCode), and `bin/agents-sync` writes a
+plain copy to `~/.claude/CLAUDE.md` for Claude Code and Cowork, because Cowork
+ignores a symlinked user-level `CLAUDE.md`.
 
-- `~/.claude/CLAUDE.md` for Claude Code and Cowork, because Cowork ignores a
-  symlinked user-level `CLAUDE.md`
-- `cursor/user-rules.md` for Cursor, which has no global instruction file;
-  `pbcopy < cursor/user-rules.md` and paste into Cursor Settings > Rules > User
-  Rules, then re-paste whenever it changes. Cursor Cloud agents only read a
-  repo's own `AGENTS.md`, never this one.
-
-The hk pre-commit hook regenerates both copies whenever `claude/AGENTS.md` is
+The hk pre-commit hook regenerates the copy whenever `claude/AGENTS.md` is
 committed; run `agents-sync` by hand after pulling, and `check-baseline` reports
-drift. Edit `claude/AGENTS.md` only, never a copy.
+drift. Edit `claude/AGENTS.md` only, never the copy.
 
 Claude Code's `permissions.ask` rules in `claude/settings.json` are the
-enforced counterpart of the Safety Rules section. Cowork, Codex and Cursor don't
-read that file, so the prose list is the fallback there.
+enforced counterpart of the Safety Rules section, and `opencode/opencode.json`
+holds the same rules for OpenCode (a test keeps the two in step). It uses the
+OpenCode 1 `permission` format, which OpenCode 2 also reads. An existing OpenCode
+config is never overwritten, so merge the `permission` block into it by hand.
+Cowork and Codex read neither file, so the prose list is the fallback there.
 
 ### Setup scripts
 
@@ -127,11 +125,12 @@ read that file, so the prose list is the fallback there.
   - `~/.gitconfig` include
   - 1Password `allowed_signers` + `user.signingkey`
   - `~/.claude/AGENTS.md`, `~/.codex/AGENTS.md`,
+    `~/.config/opencode/AGENTS.md`,
     `~/.config/zed/{settings,keymap}.json`, `~/.config/ghostty/config`,
     `~/.config/tinycast/settings.json`, `~/.agents/agents.toml` symlinks
   - `~/.claude/CLAUDE.md` as a copy (via `bin/agents-sync`)
   - hk git hooks
-- seeds missing mise, Atuin, gh, Granted and Claude settings from portable
+- seeds missing mise, Atuin, gh, Granted, Claude and OpenCode settings from portable
   templates, without overwriting existing settings, trust paths or account state
 
 **`setup/bootstrap`**
@@ -183,7 +182,7 @@ read that file, so the prose list is the fallback there.
 |-- git/                      # shared Git config and ignores
 |-- zsh/                      # shared zshrc and zprofile
 |-- claude/                   # global agent instructions + Claude defaults
-|-- cursor/                   # generated copy of AGENTS.md for Cursor User Rules
+|-- opencode/                 # OpenCode permission rules, copied only when missing
 |-- mise/global.toml          # portable global tools, copied only when missing
 |-- atuin/config.toml         # history UI/sync preferences, never history data
 |-- gh/config.yml             # gh aliases + prefs, copied only when missing
@@ -206,7 +205,7 @@ read that file, so the prose list is the fallback there.
     |-- munbyn-p44s           # Munbyn P44S label printer driver + CUPS queue
     |-- scan-documents        # document scanning (see docs/scanning.md)
     |-- ssh-keys-sync         # materialises 1Password SSH keys in ~/.ssh
-    |-- agents-sync           # regenerates the AGENTS.md copies (Claude, Cursor)
+    |-- agents-sync           # regenerates the ~/.claude/CLAUDE.md copy
     `-- with-ai-env           # 1Password-sourced AI env exec wrapper
 ```
 

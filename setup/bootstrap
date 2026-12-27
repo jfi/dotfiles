@@ -72,7 +72,7 @@ green "Installing mise dependencies..."
 green "Installing dotagents skills..."
 (cd "${HOME}" && mise exec -- npx --yes @sentry/dotagents@3.4.0 install)
 
-# Claude Code and Cursor read ~/.claude/skills, which dotagents would replace
+# Claude Code and OpenCode read ~/.claude/skills, which dotagents would replace
 # wholesale; link each installed skill in instead, leaving other entries alone.
 if [ -f "${HOME}/.agents/agents.lock" ]; then
   mkdir -p "${HOME}/.claude/skills"
